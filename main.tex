@@ -1,0 +1,244 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Reop}{\operatorname{Re}}
+\newcommand{\Imop}{\operatorname{Im}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\Ugrp}{\mathrm{U}}
+
+\title{\bfseries All-Dimension Dual Information-Projection Rigidity\\
+and Doubly-Autoparallel Quantum Umegaki Projections}
+
+\author{Jouni Helminen\thanks{Independent researcher, assisted by AI mathematical-analysis and formalization tools (Gemini, Codex). All algebraic core identities are machine-verified in standalone zero-Mathlib Lean~4.37.1 (\nolinkurl{lean/DualProjectionRigidity1698.lean}, SHA-256 \texttt{8cffc2376a4e4703}, \texttt{leanchecker --fresh} clean), and all numerical ODE and quantum benchmarks are reproducible in \nolinkurl{analysis/1698_information_projection_dominos_verify.py}.}}
+\date{December 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In dualistic information geometry on $(\RR^d, \langle\cdot,\cdot\rangle)$ equipped with conjugate torsion-free affine connections $\nabla^\pm = D \pm K$ (defined by a symmetric cubic tensor $C_x(u,v,w) = \langle K_x(u,v), w\rangle$), demanding that $0$-dimensional dual geodesic midpoints average to the Euclidean midpoint ($M_+(P,Q) + M_-(P,Q) = P + Q$, the Euclidean setting of Nielsen--Okamura's Conjecture~9.1) cancels all odd orders by endpoint time-reversal symmetry, allowing every nonzero constant cubic $C \neq 0$ and deferring obstructions to $O(\varepsilon^4)$ in $\nabla C$.
+We prove that replacing $0$-dimensional midpoints by dual geodesic \emph{information projections} $\Pi_U^\pm(P)$ onto $k$-dimensional Euclidean affine flats $U = x_0 + W$ breaks endpoint symmetry and strengthens rigidity by a full derivative order: if $\Pi_U^+(P) + \Pi_U^-(P) = 2\Pi_{\mathrm{Eucl},U}(P) + O(\|P - \Pi_{\mathrm{Eucl},U}(P)\|^4)$ holds for all $k$-dimensional affine flats $U$ through $x_0$ for \emph{any single} fixed codimension ($1 \le k \le d-1$), then $C_{x_0} \equiv 0$ identically in \emph{every} dimension $d \ge 2$. The proof is completely elementary, requires no computer algebra, and yields an explicit $O(\varepsilon^3)$ defect vector verified to $1.12\times 10^{-11}$ by Richardson-extrapolated geodesic shooting across all $10$ pairs $(d,k)$ with $2\le d\le 5$ and $\nabla C \neq 0$. In particular, among all dually flat Bregman geometries $(\Omega, F)$, squared Mahalanobis/Euclidean divergences ($\nabla^3 F \equiv 0$) are the unique geometries whose $I$- and $M$-projections onto local metric flats have vanishing $O(\varepsilon^3)$ midpoint defect.
+
+In the non-commutative setting of quantum Umegaki relative entropy $D(\rho_1\|\rho_2) = \Tr(\rho_1(\log\rho_1 - \log\rho_2))$, we show that the real-state manifold $\mathcal{D}_{\RR,+}(\CC^d) = \{\sigma : \sigma^\top = \sigma\}$ is \emph{doubly autoparallel} (simultaneously $e$-flat and $m$-flat), yielding closed-form $M$- and $I$-projections satisfying both exact quantum Pythagorean identities despite $\sigma_I(\rho)\neq\sigma_M(\rho)$ whenever $[\rho,\rho^\top]\neq 0$, an unbounded $\log 2$ vs.\ $+\infty$ asymmetry under depolarization, and a quantitative calibration-light lower bound linking order-$3$ imaginary Bargmann invariants $\Imop\Tr(\rho_0\rho_j\rho_k)$ directly to Umegaki commutant-projection coherence and basis-independent imaginarity.
+\end{abstract}
+
+\section{Introduction}
+
+Dualistic information geometry~\cite{AmariNagaoka2000,Nielsen2018} pairs a Riemannian metric $g$ with two conjugate torsion-free affine connections $\nabla^+, \nabla^-$ satisfying $X g(Y,Z) = g(\nabla^+_X Y, Z) + g(Y, \nabla^-_X Z)$, parameterized by the Amari--Chentsov symmetric cubic tensor $C(X,Y,Z) = g(K(X,Y), Z)$ via $\nabla^\pm = \nabla^{\mathrm{LC}} \pm K$. On a dually flat Bregman manifold $(\Omega, F)$~\cite{Nielsen2018}, the $I$-projection ($e$-projection onto an $m$-flat) and $M$-projection ($m$-projection onto an $e$-flat) minimize opposite arguments of the Bregman divergence $B_F$ and obey generalized Pythagorean identities.
+
+In the Euclidean dual-connection setting $(\RR^d, \langle\cdot,\cdot\rangle, \nabla^\pm = D \pm K)$ studied in Nielsen--Okamura's Conjecture~9.1 and our prior planar rigidity analysis~\cite{Helminen2026NO}, asking when the $0$-dimensional dual geodesic midpoints satisfy
+\[
+  M_+(P, Q) + M_-(P, Q) \;=\; P + Q
+\]
+has a subtle symmetry obstruction: swapping $t \mapsto 1-t$ along a geodesic connecting $P$ and $Q$ reverses the sign of $K$, forcing all odd orders in $\|P - Q\|$ to cancel identically. Consequently, \emph{every} nonzero constant cubic tensor $C \neq 0$ satisfies Euclidean midpoint complementarity identically, and nontrivial rigidity equations arise only at $O(\varepsilon^4)$ in the derivatives $DC$ (still open in general dimension).
+
+In this note we demonstrate that the natural geometric counterpart of Nielsen's information projection~\cite{Nielsen2018}---projecting a point $P$ onto a $k$-dimensional affine flat $U = x_0 + W$ ($1 \le k \le d-1$) along a $\nabla^\pm$-geodesic meeting $U$ orthogonally at its foot $\Pi_U^\pm(P)$---destroys $t \leftrightarrow 1-t$ symmetry through mixed boundary conditions ($\gamma_s(0)\in U$, $\dot{\gamma}_s(0)\in W^\perp$, $\gamma_s(1)=P$). As a result, a nonvanishing $O(\varepsilon^3)$ algebraic self-contraction of $C_{x_0}$ survives and forces $C_{x_0} \equiv 0$ in \emph{every} dimension $d \ge 2$ and for \emph{every} subspace dimension $1 \le k \le d-1$ (Section~\ref{sec:rigidity}). Section~\ref{sec:quantum} develops the complementary non-commutative quantum Umegaki $I$/$M$-projection geometry on the doubly-autoparallel real-state manifold $\mathcal{D}_{\RR,+}(\CC^d)$ and proves a direct lower bound from order-$3$ Bargmann invariants to commutant-projection coherence.
+
+\section{All-Dimension Dual Information-Projection Rigidity}\label{sec:rigidity}
+
+Let $U = x_0 + W \subset \RR^d$ be a $k$-dimensional affine subspace ($1 \le k \le d-1$), and let $\nabla^\pm = D \pm K$ be smooth conjugate torsion-free connections with respect to the Euclidean inner product $\langle\cdot,\cdot\rangle$, so $\langle K_x(u,v), w\rangle = C_x(u,v,w)$ is totally symmetric in $(u,v,w)$. For $P$ in a sufficiently small tubular neighborhood of $x_0$ and $s \in \{+1, -1\}$, the \emph{foot-orthogonal $\nabla^s$-projection} $\Pi_U^s(P) := \gamma_s(0) \in U$ is uniquely defined by the boundary value problem
+\begin{equation}\label{eq:bvp}
+  \gamma_s''(t) \;=\; -s\,K_{\gamma_s(t)}\bigl(\gamma_s'(t),\gamma_s'(t)\bigr),
+  \qquad
+  \gamma_s(0)\in x_0 + W,\quad \gamma_s'(0)\in W^\perp,\quad \gamma_s(1) = P.
+\end{equation}
+(When $P = x_0 + \varepsilon n$ with $n \in W^\perp$, $\|n\|=1$, the Euclidean orthogonal projection is $\Pi_{\mathrm{Eucl},U}(P) = x_0$.)
+
+\begin{lemma}[Exact $O(\varepsilon^3)$ Dual-Projection Midpoint Defect]\label{lem:defect}
+Fix $x_0 \in \RR^d$, a $k$-dimensional linear subspace $W \subset \RR^d$ ($1\le k\le d-1$), and a unit normal $n \in W^\perp$. Write $K := K_{x_0}$, $C := C_{x_0}$, and let $\Pi_W, \Pi_{W^\perp}$ denote Euclidean orthogonal projections onto $W$ and $W^\perp$. As $\varepsilon \to 0$, the solutions of~\eqref{eq:bvp} at $P_\varepsilon = x_0 + \varepsilon n$ satisfy
+\begin{equation}\label{eq:defect}
+  \Pi_U^+(x_0 + \varepsilon n) + \Pi_U^-(x_0 + \varepsilon n) - 2 x_0
+  \;=\;
+  \frac{\varepsilon^3}{3}\,\Pi_W\Bigl(K\bigl(n, \Pi_{W^\perp} K(n,n)\bigr) - 2 K\bigl(n, \Pi_W K(n,n)\bigr)\Bigr) + O(\varepsilon^4).
+\end{equation}
+Equivalently, for every $w \in W$, pairing the $O(\varepsilon^3)$ coefficient with $w$ via $\Pi_{W^\perp} = I - \Pi_W$ yields $\frac{1}{3} Q_W(n,w)$, where
+\begin{equation}\label{eq:QW}
+  Q_W(n,w) \;:=\; \bigl\langle K(n,n),\, K(n,w)\bigr\rangle - 3\bigl\langle \Pi_W K(n,n),\, \Pi_W K(n,w)\bigr\rangle.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Shift coordinates so $x_0 = 0$ and expand $\gamma_s(t) = \sum_{m=1}^3 \varepsilon^m \gamma_{s,m}(t) + O(\varepsilon^4)$ with $\gamma_{s,m}(0) = a_{s,m} \in W$ and $\gamma_{s,m}'(0) = v_{s,m} \in W^\perp$, subject to $\gamma_{s,1}(1) = n$ and $\gamma_{s,2}(1) = \gamma_{s,3}(1) = 0$.
+At $O(\varepsilon)$: $\gamma_{s,1}'' = 0$, so $a_{s,1} = 0$, $v_{s,1} = n$, and $\gamma_{s,1}(t) = tn$.
+At $O(\varepsilon^2)$: $\gamma_{s,2}''(t) = -s K(n,n) =: -s A$, hence $\gamma_{s,2}(t) = a_{s,2} + t v_{s,2} - \frac{s}{2}t^2 A$. Imposing $\gamma_{s,2}(1) = 0$ splits orthogonally along $W \oplus W^\perp$ into
+\[
+  a_{s,2} \;=\; \frac{s}{2}\Pi_W A,
+  \qquad
+  v_{s,2} \;=\; \frac{s}{2}\Pi_{W^\perp} A,
+  \qquad
+  \gamma_{s,2}'(t) \;=\; s\Bigl(\frac{1}{2}\Pi_{W^\perp} A - t A\Bigr).
+\]
+Notice $a_{+,2} + a_{-,2} = 0$ (exact $O(\varepsilon^2)$ cancellation).
+At $O(\varepsilon^3)$: differentiating $K_{\gamma_s(t)}(\gamma_s'(t), \gamma_s'(t))$ gives
+\begin{align*}
+  \gamma_{s,3}''(t) &= -s\, t\,(D_n K)(n,n) - 2 s\, K\bigl(n, \gamma_{s,2}'(t)\bigr)\\
+  &= -s\,t\,(D_n K)(n,n) - s^2 K\bigl(n, \Pi_{W^\perp} A\bigr) + 2 s^2 t\, K(n, A).
+\end{align*}
+Integrating twice from $0$ to $1$ with $\gamma_{s,3}(1) = 0$ and projecting onto $W$ (where $v_{s,3} \in W^\perp$ drops out) gives
+\[
+  a_{s,3} \;=\; \frac{s}{6}\,\Pi_W\bigl((D_n K)(n,n)\bigr) + \frac{s^2}{2}\,\Pi_W K\bigl(n, \Pi_{W^\perp} A\bigr) - \frac{s^2}{3}\,\Pi_W K(n, A).
+\]
+Summing $s = +1$ and $s = -1$ cancels the derivative term $(D_n K)(n,n)$ identically while doubling the $s^2 = 1$ terms:
+\begin{align*}
+  a_{+,3} + a_{-,3} &= \Pi_W K\bigl(n, \Pi_{W^\perp} A\bigr) - \frac{2}{3}\Pi_W K\bigl(n, \Pi_{W^\perp} A + \Pi_W A\bigr)\\
+  &= \frac{1}{3}\Pi_W\Bigl(K\bigl(n, \Pi_{W^\perp} A\bigr) - 2 K\bigl(n, \Pi_W A\bigr)\Bigr).
+\end{align*}
+Substituting $\Pi_{W^\perp} A = A - \Pi_W A$ and using total symmetry $\langle K(n,u), w\rangle = \langle u, K(n,w)\rangle$ yields~\eqref{eq:QW}.
+\end{proof}
+
+\begin{theorem}[All-Dimension Dual Information-Projection Rigidity]\label{thm:rigidity}
+Let $d \ge 2$ and fix \emph{any} integer $k \in \{1,\dots,d-1\}$. Suppose that at $x_0 \in \RR^d$ the symmetric cubic tensor $C = C_{x_0} \in \Sym^3(\RR^d)^*$ satisfies $Q_W(n,w) = 0$ for every $k$-dimensional linear subspace $W \subset \RR^d$, every $n \in W^\perp$, and every $w \in W$ (equivalently, $\Pi_U^+(P) + \Pi_U^-(P) = 2\Pi_{\mathrm{Eucl},U}(P) + O(\|P - \Pi_{\mathrm{Eucl},U}(P)\|^4)$ holds for all $k$-dimensional affine flats $U \ni x_0$). Then $C_{x_0} \equiv 0$.
+\end{theorem}
+
+\begin{proof}
+Because $C(n,n,n)$ is continuous and odd on the compact unit sphere $S^{d-1}$, it attains a nonnegative maximum $M := \max_{n\in S^{d-1}} C(n,n,n) \ge 0$ at some unit vector $n_* \in S^{d-1}$. By first-order optimality on $S^{d-1}$, $3\,C(n_*, n_*, u) = 0$ for every $u \in n_*^\perp$, so $K(n_*, n_*) = M n_*$.
+
+\emph{Step 1 (Eigenvalue collapse $B = \tfrac{M}{2} I_{n_*^\perp}$):} Define the symmetric bilinear form $B(u,v) := C(n_*, u, v)$ on $n_*^\perp$ ($\dim n_*^\perp = d - 1 \ge 1$). Let $e \in n_*^\perp$ be any unit eigenvector of $B$ with eigenvalue $\mu \in \RR$, so $K(n_*, e) = \mu e$ and $C(n_*, e, v) = 0$ for all $v \in \{n_*, e\}^\perp$. Choose any $(k-1)$-dimensional subspace $V \subset \{n_*, e\}^\perp$ (empty if $k = 1$), and for $\theta \in \RR$ set
+\[
+  n(\theta) := \cos\theta\,n_* + \sin\theta\,e,
+  \qquad
+  w(\theta) := -\sin\theta\,n_* + \cos\theta\,e,
+  \qquad
+  W(\theta) := \operatorname{span}(w(\theta)) \oplus V,
+\]
+so $n(\theta) \in W(\theta)^\perp$ and $w(\theta) \in W(\theta)$ for all $\theta$. Expanding to $O(\theta)$:
+\begin{align*}
+  K(n(\theta), n(\theta)) &= M n_* + 2\mu\theta\,e + O(\theta^2),\\
+  K(n(\theta), w(\theta)) &= \mu e + \theta\bigl((-M + \mu)n_* + C(e,e,e)\,e + K_V(e,e)\bigr) + O(\theta^2),
+\end{align*}
+where crucially $\Pi_V K(n(\theta), n(\theta)) = O(\theta^2)$ (since $C(n_*, n_*, v) = C(n_*, e, v) = 0$ for all $v \in V$) and $\Pi_V K(n(\theta), w(\theta)) = O(\theta)$, so $\langle \Pi_V K(n,n), \Pi_V K(n,w)\rangle = O(\theta^3)$ drops out completely at $O(\theta)$ regardless of $d$ and $k$! Computing the $O(\theta)$ derivative of $Q_{W(\theta)}(n(\theta), w(\theta)) \equiv 0$ at $\theta = 0$ gives (machine-checked in \texttt{theta1\_derivative\_exact\_square}):
+\[
+  0 \;=\; \bigl(M(-M + \mu) + 2\mu^2\bigr) - 3(-M + 2\mu)\mu \;=\; -(M - 2\mu)^2,
+\]
+forcing $\mu = M/2$. Since $e$ was an arbitrary eigenvector of the symmetric operator $B$ on $n_*^\perp$, we conclude $B = \tfrac{M}{2} I_{n_*^\perp}$.
+
+\emph{Step 2 (Killing $C|_{n_*^\perp}$):} Assume toward contradiction that $M > 0$. For any unit vector $e \in n_*^\perp$, choose any $(k-1)$-dimensional $V \subset \{n_*, e\}^\perp$ and set $W := \operatorname{span}(n_*) \oplus V$. Because $B = \tfrac{M}{2} I_{n_*^\perp}$, we have $K(e, n_*) = \tfrac{M}{2} e \in W^\perp$, so $\Pi_W K(e, n_*) = 0$. Hence
+\[
+  0 \;=\; Q_W(e, n_*) \;=\; \bigl\langle K(e, e),\, K(e, n_*)\bigr\rangle \;=\; \frac{M}{2}\,C(e, e, e),
+\]
+forcing $C(e, e, e) = 0$ for every $e \in n_*^\perp$. By symmetric cubic polarization (\nolinkurl{cubic_polarization_identity}), $C(u,v,w) = 0$ identically on $n_*^\perp$, so $K(e, e) = \tfrac{M}{2} n_*$ for every unit $e \in n_*^\perp$.
+
+\emph{Step 3 (Final $\theta = \pi/4$ contradiction):} Take any unit $e \in n_*^\perp$, any $(k-1)$-dimensional $V \subset \{n_*, e\}^\perp$, and set $n = \frac{n_* + e}{\sqrt{2}}$, $w = \frac{-n_* + e}{\sqrt{2}}$, $W = \operatorname{span}(w) \oplus V$. From $K(n_*, n_*) = M n_*$, $K(n_*, e) = \tfrac{M}{2} e$, and $K(e, e) = \tfrac{M}{2} n_*$, both $K(n, n) = \frac{M}{4}(3 n_* + 2 e)$ and $K(n, w) = -\frac{M}{4} n_*$ lie strictly in $\operatorname{span}(n_*, e) \perp V$. Evaluating~\eqref{eq:QW} gives (\nolinkurl{pi_over_4_final_kill}):
+\[
+  0 \;=\; Q_W(n, w) \;=\; -\frac{3 M^2}{16} - 3\Bigl(-\frac{M}{4\sqrt{2}}\Bigr)\Bigl(+\frac{M}{4\sqrt{2}}\Bigr) \;=\; -\frac{3 M^2}{32},
+\]
+contradicting $M > 0$. Thus $M = 0$; since $C(n,n,n)$ is odd, $C(n,n,n) \equiv 0$ on $S^{d-1}$, and polarization forces $C \equiv 0$.
+\end{proof}
+
+\begin{remark}[Four-Line Hyperplane Book Proof ($k = d - 1$) and Fixed-Flat Caveat]
+When $k = d - 1$ ($W = n^\perp$), substituting $\Pi_{n^\perp} = I - n n^\top$ directly into~\eqref{eq:QW} yields
+\[
+  0 \;=\; 3\,C(n,n,n)\,C(n,n,w) - 2\bigl\langle K(n,n),\, K(n,w)\bigr\rangle \;=\; -\frac{1}{2} D_w\bigl(\|\Pi_{n^\perp} K(n,n)\|^2\bigr)
+\]
+for every $w \in T_n S^{d-1}$ (\nolinkurl{hyperplane_gradient_identity}). Thus $\|\Pi_{n^\perp} K(n,n)\|^2$ is constant on $S^{d-1}$; at a maximum $n_*$ of $C(n,n,n)$ it vanishes, forcing $C(n,n,w) \equiv 0$ for all $n \perp w$, so $C(n,n,n)$ is constant and odd on $S^{d-1}$, hence $C \equiv 0$. Notice also why varying $U \ni x_0$ is essential: for a \emph{single fixed} flat $U = x_0 + W$, any nonzero cubic satisfying $K(n,n) = 0$ on $W^\perp$ still has zero defect on $U$.
+\end{remark}
+
+\begin{corollary}[Characterization of Squared Mahalanobis Divergences]
+Let $(\Omega, F)$ be a smooth dually flat Bregman manifold with Euclidean coordinate metric at $x_0 \in \Omega$ (normalized so $\nabla^2 F(x_0) = I_d$, with Amari--Chentsov tensor $C = \frac{1}{2}\nabla^3 F$). The $I$-projection and $M$-projection onto local metric $k$-flats through $x_0$ have vanishing $O(\varepsilon^3)$ midpoint defect for all $k$-flats (for any single $1 \le k \le d-1$) if and only if $\nabla^3 F(x_0) = 0$. Globally on a connected domain $\Omega$, this holds at every $x_0 \in \Omega$ if and only if $F$ is a positive-definite quadratic polynomial (squared Mahalanobis distance).
+\end{corollary}
+
+\section{Doubly-Autoparallel Quantum Umegaki Projections and Bargmann Coherence Bounds}\label{sec:quantum}
+
+On full-rank density matrices $\mathcal{D}_+(\CC^d)$, Umegaki relative entropy $D(\rho_1 \| \rho_2) = \Tr(\rho_1(\log\rho_1 - \log\rho_2))$ is the matrix Bregman divergence generated by $F(\theta) = \log\Tr(e^\theta)$ in natural coordinates $\theta = \log\rho$ and dual expectation coordinates $\eta = \nabla F(\theta) = \rho$. Let $\mathcal{D}_{\RR,+}(\CC^d) := \{\sigma \in \mathcal{D}_+(\CC^d) : \sigma^\top = \sigma\}$ be the real symmetric density-matrix submanifold (the exact locus where all third-order imaginary Bargmann invariants $\Imop\Tr(\sigma_i\sigma_j\sigma_k)$ vanish). Because transposition is linear in $\rho$ and commutes with the matrix logarithm ($\log(\sigma^\top) = (\log\sigma)^\top$), $\mathcal{D}_{\RR,+}(\CC^d)$ is simultaneously \emph{$m$-flat} and \emph{$e$-flat} (\emph{doubly autoparallel}).
+
+\begin{theorem}[Dual Closed-Form Quantum Projections and Asymmetry on $\mathcal{D}_{\RR,+}(\CC^d)$]\label{thm:quantum_im}
+For every full-rank $\rho \in \mathcal{D}_+(\CC^d)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Dual exact Pythagorean identities:} The unique $M$-projection $\sigma_M(\rho)$ (minimizing $D(\rho\|\sigma)$ over $\sigma\in\mathcal{D}_{\RR,+}$) and $I$-projection $\sigma_I(\rho)$ (minimizing $D(\sigma\|\rho)$ over $\sigma\in\mathcal{D}_{\RR,+}$) are given in closed form by
+  \[
+    \sigma_M(\rho) \;=\; \Reop(\rho) \;=\; \frac{\rho + \rho^\top}{2},
+    \qquad
+    \sigma_I(\rho) \;=\; \frac{\exp\!\bigl(\tfrac{1}{2}(\log\rho + \log\rho^\top)\bigr)}{\Tr\,\exp\!\bigl(\tfrac{1}{2}(\log\rho + \log\rho^\top)\bigr)},
+  \]
+  satisfying, for \emph{every} $\sigma \in \mathcal{D}_{\RR,+}(\CC^d)$, both exact quantum Pythagorean identities
+  \begin{align}
+    D(\rho \| \sigma) &= \bigl[S(\Reop\rho) - S(\rho)\bigr] + D\bigl(\sigma_M(\rho) \| \sigma\bigr), \label{eq:qpyth_m}\\
+    D(\sigma \| \rho) &= D\bigl(\sigma \| \sigma_I(\rho)\bigr) - \log\Tr\,\exp\!\Bigl(\frac{\log\rho + \log\rho^\top}{2}\Bigr), \label{eq:qpyth_i}
+  \end{align}
+  where $S(\rho) = -\Tr(\rho\log\rho)$ is von Neumann entropy. Whenever $[\rho, \rho^\top] \neq 0$, $\sigma_I(\rho) \neq \sigma_M(\rho)$ strictly.
+  \item \textbf{Bounded vs.\ unbounded depolarization asymmetry:} For any maximally imaginary pure state $|\psi\rangle \in \CC^d$ ($\langle\bar{\psi}|\psi\rangle = 0$) under isotropic depolarization $\rho_p = (1-p)|\psi\rangle\langle\psi| + \frac{p}{d} I_d$ ($0 < p < 1$), the $M$-projection imaginarity is universally capped by $D(\rho_p\|\sigma_M(\rho_p)) \le \log 2$ across all $d \ge 2$, whereas the zero-forcing $I$-projection diverges logarithmically with exact closed form
+  \[
+    \min_{\sigma\in\mathcal{D}_{\RR,+}(\CC^d)} D(\sigma \| \rho_p)
+    \;=\; -\log\!\left(2\sqrt{\Bigl(1 - p + \frac{p}{d}\Bigr)\frac{p}{d}} + (d - 2)\frac{p}{d}\right)
+    \;\xrightarrow{p \to 0^+}\; +\infty.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:qpyth_m}, since $\sigma = \sigma^\top$ implies $\log\sigma = (\log\sigma)^\top$ and $\Tr(\rho\log\sigma) = \Tr((\rho\log\sigma)^\top) = \Tr(\rho^\top\log\sigma)$, we have $\Tr(\rho\log\sigma) = \Tr(\sigma_M(\rho)\log\sigma)$ identically, giving
+\[
+  D(\rho\|\sigma) - D(\sigma_M(\rho)\|\sigma) \;=\; \Tr(\rho\log\rho) - \Tr(\sigma_M(\rho)\log\sigma_M(\rho)) \;=\; S(\sigma_M(\rho)) - S(\rho).
+\]
+For~\eqref{eq:qpyth_i}, write $H := \tfrac{1}{2}(\log\rho + \log\rho^\top)$ and $Z := \Tr(e^H)$, so $\log\sigma_I(\rho) = H - (\log Z) I_d$. Because $\sigma = \sigma^\top$ satisfies $\Tr(\sigma\log\rho) = \Tr(\sigma\log\rho^\top) = \Tr(\sigma H)$, we have
+\[
+  D(\sigma\|\rho) \;=\; \Tr(\sigma\log\sigma) - \Tr(\sigma H) \;=\; \Tr\bigl(\sigma(\log\sigma - \log\sigma_I(\rho))\bigr) - \log Z \;=\; D(\sigma\|\sigma_I(\rho)) - \log Z.
+\]
+For~(2), since $|\psi\rangle \perp |\bar{\psi}\rangle$, $\rho_p$ and $\rho_p^\top$ commute and share the orthonormal eigenbasis $\{|\psi\rangle, |\bar{\psi}\rangle, |e_3\rangle, \dots, |e_d\rangle\}$ with eigenvalue pairs $\bigl(\lambda_+, \lambda_-\bigr)$, $\bigl(\lambda_-, \lambda_+\bigr)$, and $(d-2)$ copies of $(\lambda_-, \lambda_-)$ where $\lambda_+ = 1 - p + p/d$ and $\lambda_- = p/d$. Thus $\sigma_M(\rho_p)$ has eigenvalues $\frac{\lambda_++\lambda_-}{2}$ (twice) and $\lambda_-$ ($d-2$ times), giving $S(\sigma_M) - S(\rho_p) \le \log 2$ by concavity of binary entropy, while $\exp(\frac{1}{2}(\log\rho_p + \log\rho_p^\top))$ has eigenvalues $\sqrt{\lambda_+\lambda_-}$ (twice) and $\lambda_-$ ($d-2$ times), yielding $Z = 2\sqrt{\lambda_+\lambda_-} + (d-2)\lambda_-$.
+\end{proof}
+
+Finally, combining the Umegaki $M$-projection onto the commutant $\mathcal{N}_{\rho_0} := \{X : [X, \rho_0] = 0\}$ of an anchor state $\rho_0$ with quantum Pinsker's inequality upgrades order-$3$ Bargmann dimension witnesses~\cite{Helminen2026Bargmann} into simultaneous quantitative coherence witnesses without full tomography:
+
+\begin{proposition}[Bargmann Lower Bound on Commutant $M$-Projection Coherence]\label{prop:bargmann}
+Let $\rho_0, \rho_1, \dots, \rho_n \in \mathcal{D}(\CC^d)$ with spectral diameter $\Delta(\rho_0) := \lambda_{\max}(\rho_0) - \lambda_{\min}(\rho_0) \le 1$, let $\mathcal{E}_{\rho_0}(\rho) := \sum_a \Pi_a \rho \Pi_a$ be the exact Umegaki $M$-projection onto $\mathcal{N}_{\rho_0}$ (where $\rho_0 = \sum_a \lambda_a \Pi_a$ is the spectral decomposition), and let $M_{jk} := \Imop\Tr(\rho_0 \rho_j \rho_k)$. Then for every $j, k \in \{1,\dots,n\}$ and every real skew-symmetric weight matrix $S = -S^\top$,
+\begin{equation}\label{eq:bargmann_coh}
+  |M_{jk}| \;\le\; \Delta(\rho_0)\sqrt{D\bigl(\rho_j \| \mathcal{E}_{\rho_0}(\rho_j)\bigr)\,D\bigl(\rho_k \| \mathcal{E}_{\rho_0}(\rho_k)\bigr)},
+  \qquad
+  \frac{2\,|W_S|}{\|S\|_{\mathrm{op}}\,\Delta(\rho_0)} \;\le\; \sum_{j=1}^n D\bigl(\rho_j \| \mathcal{E}_{\rho_0}(\rho_j)\bigr),
+\end{equation}
+where $W_S := \sum_{1\le j<k\le n} S_{jk} M_{jk}$.
+\end{proposition}
+
+\begin{proof}
+Shift $\tilde{\rho}_0 := \rho_0 - \tfrac{\lambda_{\max}+\lambda_{\min}}{2} I_d$, so $\|\tilde{\rho}_0\|_{\mathrm{op}} = \frac{1}{2}\Delta(\rho_0)$ and $M_{jk} = \frac{1}{2i}\Tr(\tilde{\rho}_0[\rho_j, \rho_k])$. Write $\rho_j = \mathcal{E}_{\rho_0}(\rho_j) + \delta_j$. Since $\mathcal{E}_{\rho_0}(\rho_j)$ commutes with $\tilde{\rho}_0$ and $\Tr(\tilde{\rho}_0[\mathcal{E}_{\rho_0}(\rho_j), X]) = \Tr([\tilde{\rho}_0, \mathcal{E}_{\rho_0}(\rho_j)] X) = 0$ for every $X$, both terms containing $\mathcal{E}_{\rho_0}$ vanish identically, leaving $M_{jk} = \frac{1}{2i}\Tr(\tilde{\rho}_0[\delta_j, \delta_k])$. By H\"older's inequality and $\|\delta_j \delta_k\|_1 \le \|\delta_j\|_1 \|\delta_k\|_1$,
+\[
+  |M_{jk}| \;\le\; \|\tilde{\rho}_0\|_{\mathrm{op}}\,\|\delta_j\|_1\,\|\delta_k\|_1 \;=\; \frac{\Delta(\rho_0)}{2}\,\|\rho_j - \mathcal{E}_{\rho_0}(\rho_j)\|_1\,\|\rho_k - \mathcal{E}_{\rho_0}(\rho_k)\|_1.
+\]
+Applying the quantum Pinsker inequality $\|\rho - \sigma\|_1 \le \sqrt{2 D(\rho\|\sigma)}$ to both factors yields the first bound in~\eqref{eq:bargmann_coh}; summing $W_S = \frac{1}{2}\sum_{j,k} S_{jk} M_{jk}$ via Cauchy--Schwarz against $v_j := \sqrt{D(\rho_j\|\mathcal{E}_{\rho_0}(\rho_j))}$ gives $|W_S| \le \frac{1}{2}\Delta(\rho_0)\|S\|_{\mathrm{op}}\sum_j v_j^2$, proving the second bound.
+\end{proof}
+
+\section{Formal Lean~4.37.1 Certification and Numerical Verification}
+
+Every algebraic identity driving Theorem~\ref{thm:rigidity}---\nolinkurl{projection_defect_rewrite}, \nolinkurl{hyperplane_gradient_identity}, \nolinkurl{theta1_derivative_exact_square}, \nolinkurl{theta1_vanishing_forces_eigenvalue}, \nolinkurl{swapped_axis_kills_perp_diagonal}, \nolinkurl{cubic_polarization_identity}, \nolinkurl{pi_over_4_final_kill}, \nolinkurl{all_dim_dual_projection_forces_M_zero}, and the $O(\theta^3)$ cancellation diagnostic \nolinkurl{theta3_cancellation_at_half_eigenvalue}---is formally machine-verified in standalone zero-Mathlib Lean~4.37.1 (\nolinkurl{lean/DualProjectionRigidity1698.lean}, SHA-256 \texttt{8cffc2376a4e4703}), passing \texttt{lean -DwarningAsError=true} and \texttt{leanchecker --fresh} with zero \texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide}.
+
+Independently, \nolinkurl{analysis/1698_information_projection_dominos_verify.py} confirms:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Geodesic-shooting check of Lemma~\ref{lem:defect}:} Centered Richardson-extrapolated RK4 boundary-value shooting on random non-constant connections ($\nabla C \neq 0$) across all $10$ dimension pairs $(d,k)$ ($2 \le d \le 5$, $1 \le k \le d-1$) reproduces~\eqref{eq:defect} with maximum residual $1.12\times 10^{-11}$.
+  \item \textbf{Quantum Umegaki checks of Theorem~\ref{thm:quantum_im} and Proposition~\ref{prop:bargmann}:} Across random complex density matrices in $d \in \{2,3,4,6,8\}$, both~\eqref{eq:qpyth_m} and~\eqref{eq:qpyth_i} hold to $1.55\times 10^{-15}$ and $5.33\times 10^{-15}$; at $d=4, p=10^{-4}$, $D(\rho_p\|\sigma_M) = 0.6928 < \log 2$ while $D(\sigma_I\|\rho_p) = 4.6002$ matches the closed form to $10^{-14}$; and on a $2\%$-depolarized $5$-qutrit Bargmann frame, Proposition~\ref{prop:bargmann} certifies a non-vacuous commutant-coherence floor $0.3306 \le 2.3752$.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{AmariNagaoka2000} S.-I.~Amari and H.~Nagaoka, \emph{Methods of Information Geometry}, Translations of Mathematical Monographs~\textbf{191}, Amer.\ Math.\ Soc., Providence, RI (2000).
+\bibitem{Helminen2026NO} J.~Helminen, \emph{Euclidean Dual Midpoints: Planar Rigidity and Exceptional Ternary Cubics}, Zenodo \texttt{10.5281/zenodo.25099626} (2026).
+\bibitem{Helminen2026Bargmann} J.~Helminen, \emph{Exact Order-$3$ Bargmann Dimension Witnesses via Oriented Matroids, Noise-Immune Skew-Rank Ceilings, and Self-Testing Five-State Qutrit Contextuality}, \texttt{hexagon:2612.04594} (2026).
+\bibitem{Nielsen2018} F.~Nielsen, \emph{WHAT IS\dots\ an Information Projection?}, Notices Amer.\ Math.\ Soc.\ \textbf{65}(3), 321--324 (2018).
+\end{thebibliography}
+
+\end{document}
